@@ -1,0 +1,101 @@
+<style>
+.al-360{position:relative;aspect-ratio:3/2;background:#f3f3f3;overflow:hidden;margin:0 0 1em}
+.al-360 img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;margin:0;opacity:0}.al-360.flat{aspect-ratio:2}.al-360.flat img{opacity:1}.al-360.flat>:is(.k360,.p360,.hint,canvas){display:none}
+.al-360 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;opacity:0}.al-360.ok canvas{opacity:1}.al-360 canvas:active{cursor:grabbing}.al-360 :is(canvas,button):focus-visible{outline:3px solid #D45611;outline-offset:-3px}
+.al-360 .hint{position:absolute;left:0;top:0;background:#fff;color:#222;font-size:15px;line-height:24px;padding:8px 14px;pointer-events:none}.al-360 .hint[hidden]{display:none}
+.al-360 .k360{position:absolute;left:0;bottom:0;display:flex}.al-360 .k360.f360{left:auto;right:0;bottom:auto;top:0}.al-360 .p360{position:absolute;right:14px;bottom:10px;width:72px;transform-origin:100% 100%}.al-360 :is(.p360,.k360:not(.f360)){opacity:0;pointer-events:none;transition:opacity .2s}.al-360:is(:hover,.on) :is(.p360,.k360:not(.f360)),.al-360:has(:focus-visible) :is(.p360,.k360:not(.f360)){opacity:1;pointer-events:auto}
+.al-360 .d360{display:grid;grid-template-columns:repeat(3,18px);width:54px;height:54px;margin:0 auto;border-radius:50%;background:rgba(255,255,255,.25)}.al-360 .d360 .b-上{grid-column:2}.al-360 .d360 .b-左{grid-column:1}.al-360 .d360 .b-下{grid-column:2}
+.al-360 .z360{display:flex;align-items:center;margin-top:4px}.al-360 .z360 input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:0;height:18px;margin:0 3px;padding:0;border:0;background:linear-gradient(#fff,#fff) center/100% 2px no-repeat;cursor:pointer;filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}.al-360 .z360 input::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:#fff}.al-360 .z360 input::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#fff}.al-360.full .p360{transform:scale(1.5)}
+.al-360 button{width:44px;height:44px;margin:0;padding:10px;border:0;background:rgba(255,255,255,.55);color:#222;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.al-360 .p360 button{width:18px;height:18px;padding:2px;background:none;color:#fff}.al-360 .p360 svg{filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}.al-360 .z360 button{width:14px;height:18px;padding:2px 0}.al-360 .p360 button:hover{background:rgba(255,255,255,.35);border-radius:50%;color:#fff}.al-360 .k360 button:hover,.al-360 button[aria-pressed=true]{color:#D45611}
+.al-360 button svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.al-360.full{position:fixed!important;inset:0;z-index:999;aspect-ratio:auto!important;margin:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0;padding:0;background:#000!important}.al-360.full canvas{touch-action:none}.al-360.full .k360:not(.f360){bottom:env(safe-area-inset-bottom)}.al-360.full .k360.f360{top:env(safe-area-inset-top)}.al-360.full .p360{bottom:calc(14px + env(safe-area-inset-bottom))}
+@media(max-width:800px){.al-360:not(.full) .p360{right:16px;bottom:10px}.al-360 .d360{grid-template-columns:repeat(3,26px);width:78px;height:78px;margin:0 -3px}.al-360 .d360 button{width:26px;height:26px;padding:5px}.al-360:not(.full) .z360{display:none}}
+</style>
+<script>//<![CDATA[
+(function(){
+var d=document;
+function $(s,r){return (r||d).querySelector(s)}
+function $$(s,r){return [].slice.call((r||d).querySelectorAll(s))}
+function size(u,z){u=u.replace(/^http:/,'https:');if(!/googleusercontent|bp\.blogspot/.test(u))return u;return /\/img\/a\//.test(u)?u.replace(/=[^=\/]*$/,'')+'='+z:u.replace(/\/(?:s\d+|w\d+)[^\/]*\/([^\/]*)$/,'/'+z+'/$1')}
+var P=$('.post-body');if(!P)return;
+/* ========== 可以轉的 360 照片 ==========
+   放照片的方法：在文章放一張 360 原始照片，把照片的「說明文字」寫成 360 開頭就好。
+   想指定一開始看哪裡：說明文字寫「360 左右角度,上下角度」，例如 360 180,-8 */
+var 設定360={
+  自動轉速:4,      /* 一秒轉幾度，0 就是不自動轉 */
+  一開始高低:-8,   /* 負的往下看，正的往上看 */
+  一開始視野:110,   /* 數字越大看得越廣，35 到 110 */
+  按一下轉幾度:25,
+  照片寬度:4096    /* 讀進來的照片寬度，越大越清楚也越慢 */
+};
+$$('img[alt^="360"]',P).forEach(function(m){if(m.closest('.al-360'))return;
+  var w=+m.getAttribute('data-original-width'),h=+m.getAttribute('data-original-height');if(w&&h&&Math.abs(w/h-2)>.05)return;
+  var b=d.createElement('div'),x=m.closest('a')||m,v=m.alt.match(/^360\s+(-?[\d.]+(?:,-?[\d.]+)*)/);b.className='al-360';if(v)b.setAttribute('data-v',v[1]);x.parentNode.replaceChild(b,x);b.appendChild(m)});
+(function(){
+var 全部=[],G,g,U,R;
+function 開機(){G=d.createElement('canvas');g=G.getContext('webgl');if(!g)return false;
+  var p=g.createProgram();function s(k,t){var o=g.createShader(k);g.shaderSource(o,t);g.compileShader(o);g.attachShader(p,o)}
+  s(g.VERTEX_SHADER,'attribute vec2 a;varying vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}');
+  /* 每一個點：先算出眼睛看過去的方向，再換算成照片上的哪一點。u=(左右,上下,小行星程度) r=畫面大小 */
+  s(g.FRAGMENT_SHADER,'precision highp float;varying vec2 q;uniform sampler2D t;uniform vec3 u;uniform vec2 r;void main(){vec2 e=q*r;vec3 d=normalize(vec3(e,1.));float k=max(length(e),1e-4),h=2.*atan(k*.5);d=normalize(mix(d,vec3(e/k*sin(h),cos(h)),u.z));float c=cos(u.y),s=sin(u.y);d=vec3(d.x,d.y*c+d.z*s,d.z*c-d.y*s);float l=atan(d.x,d.z)+u.x;gl_FragColor=texture2D(t,vec2(fract(l/6.2831853+.5),.5-asin(clamp(d.y,-1.,1.))/3.14159265));}');
+  g.linkProgram(p);g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  var a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);U=g.getUniformLocation(p,'u');R=g.getUniformLocation(p,'r');
+  G.addEventListener('webglcontextlost',function(){g=null;全部.forEach(function(f){f()})});return true}
+var 圖示={左:'M15 5l-7 7 7 7',右:'M9 5l7 7-7 7',上:'M5 15l7-7 7 7',下:'M5 9l7 7 7-7',遠:'M5 12h14',近:'M5 12h14M12 5v14',停:'M9 6v12M15 6v12',播:'M8 5l11 7-11 7z',球:'M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM6.6 14.6C3.6 16.700 2 18.500 2.500 19.300c.9 1.400 6-.7 11.300-4.300S22.400 6.300 21.500 4.700c-.5-.8-2.600-.3-5.500 1',回:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v3M12 18v3M3 12h3M18 12h3',大:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',關:'M6 6l12 12M18 6L6 18'};
+$$('.al-360',P).forEach(function(b){
+  var m=$('img',b);if(!m)return;if(!g&&!開機()){b.className+=' flat';return}
+  var S=設定360,v=(b.getAttribute('data-v')||'').split(',').map(parseFloat),起=[v[0]||0,isNaN(v[1])?S.一開始高低:v[1],S.一開始視野];
+  var 現=起.concat(0),要=起.concat(0),記,圖=0,看得到=0,跑=0,時=0,滿=0,Y=0,指={},距=0,轉=S.自動轉速&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var c=d.createElement('canvas'),x=c.getContext('2d');c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label',m.alt.replace(/^360[-\d.,\s]*/,'')+'（360 度照片，可用方向鍵轉動）');b.appendChild(c);
+  var h=d.createElement('span');h.className='hint';h.textContent='360° 拖曳看看四周';b.appendChild(h);
+  function 盒(n){var e=d.createElement('div');e.className=n;b.appendChild(e);return e}
+  var 盤區=盒('p360'),盤=d.createElement('div'),桿=d.createElement('div'),全區=盒('k360 f360'),播區=盒('k360');盤.className='d360';桿.className='z360';盤區.appendChild(盤);盤區.appendChild(桿);
+  function 畫(){if(!圖||!g)return;var k=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*k),e=Math.round(c.clientHeight*k);if(!w||!e)return;if(c.width!=w||c.height!=e){c.width=w;c.height=e}if(G.width!=w||G.height!=e){G.width=w;G.height=e}
+    var a=w/e,z=現[3],n=Math.tan(現[2]*Math.PI/360)*(a<1?a*1.25:1),q=2.7*現[2]/S.一開始視野*(a<1?1:a);n+=(q-n)*z;
+    g.viewport(0,0,w,e);g.bindTexture(g.TEXTURE_2D,圖);g.uniform3f(U,現[0]*Math.PI/180,現[1]*Math.PI/180,z);g.uniform2f(R,n,n/a);g.drawArrays(g.TRIANGLES,0,3);x.drawImage(G,0,0)}
+  function 動(n){跑=0;if(!看得到||!圖)return;var t=Math.min(時?n-時:16,60);時=n;if(轉)要[0]+=t*S.自動轉速/1000;
+    要[1]=Math.max(-90,Math.min(90,要[1]));要[2]=Math.max(35,Math.min(110,要[2]));var k=1-Math.pow(.99,t),差=0;if(d.activeElement!=滑)滑.value=145-要[2];for(var i=0;i<4;i++){var o=要[i]-現[i];差+=Math.abs(o);現[i]+=o*k}畫();if(轉||差>.02)走();else 時=0}
+  function 走(){if(!跑)跑=requestAnimationFrame(動)}
+  function 讀(){if(圖||b.讀中)return;b.讀中=1;if(!g&&!開機())return;var W=Math.min(S.照片寬度,g.getParameter(g.MAX_TEXTURE_SIZE)),試=['s'+W,'s0','s2048'],i=new Image;i.crossOrigin='anonymous';
+    i.onload=function(){b.讀中=0;if(!看得到)return;圖=g.createTexture();g.bindTexture(g.TEXTURE_2D,圖);[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]].forEach(function(q){g.texParameteri(g.TEXTURE_2D,q[0],q[1])});g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,i);畫();b.classList.add('ok');時=0;走()};
+    i.onerror=function(){if(試.length)setTimeout(function(){i.src=size(m.src,試.shift())},600);else{b.讀中=0;b.classList.add('flat')}};i.src=size(m.src,試.shift())}
+  function 收(){if(圖&&g)g.deleteTexture(圖);圖=0}
+  全部.push(function(){圖=0;if(看得到)setTimeout(讀,300)});
+  function 停轉(){轉=false;h.hidden=true;換圖(鈕.轉,'播','自動轉')}
+  function 推(i,n){停轉();要[i]+=n;走()}
+  var 鈕={};function 換圖(e,k,t){e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+圖示[k]+'"/></svg>';e.title=t;e.setAttribute('aria-label',t)}
+  function 加(哪,名,k,t,f,連按){var e=d.createElement('button'),r=0,已=0;e.type='button';e.className='b-'+k;換圖(e,k,t);鈕[名]=e;
+    e.onclick=function(){if(已){已=0;return}f()};
+    if(連按){e.onpointerdown=function(){已=0;r=setTimeout(function 再(){已=1;f();r=setTimeout(再,120)},350)};e.onpointerup=e.onpointerleave=e.onpointercancel=function(){clearTimeout(r)};e.oncontextmenu=function(){return false}}哪.appendChild(e)}
+  var 度=S.按一下轉幾度;
+  /* 右下角圓盤：上下左右，正中間回到一開始；下面是縮放拉桿 */
+  加(盤,'上','上','往上看',function(){推(1,度*.6)},1);
+  加(盤,'左','左','往左看',function(){推(0,-度)},1);
+  加(盤,'回','回','回到一開始',function(){停轉();鈕.球.setAttribute('aria-pressed',false);起.forEach(function(n,i){要[i]=n});要[3]=0;現[0]=((現[0]-起[0]+180)%360+360)%360-180+起[0];走()});
+  加(盤,'右','右','往右看',function(){推(0,度)},1);
+  加(盤,'下','下','往下看',function(){推(1,-度*.6)},1);
+  加(桿,'遠','遠','拉遠',function(){推(2,12)},1);
+  var 滑=d.createElement('input');滑.type='range';滑.min=35;滑.max=110;滑.step=1;滑.value=145-起[2];滑.setAttribute('aria-label','縮放');滑.oninput=function(){停轉();要[2]=145-滑.value;走()};桿.appendChild(滑);
+  加(桿,'近','近','拉近',function(){推(2,-12)},1);
+  /* 左下角播放、小行星；右上角全螢幕 */
+  加(播區,'轉','停','停止轉動',function(){轉=!轉;h.hidden=true;換圖(鈕.轉,轉?'停':'播',轉?'停止轉動':'自動轉');時=0;走()});
+  加(播區,'球','球','變成小行星',function(){h.hidden=true;if(要[3]){要[3]=0;要[1]=記[1];要[2]=記[2]}else{記=要.slice();要[3]=1;要[1]=-90;要[2]=S.一開始視野}鈕.球.setAttribute('aria-pressed',!!要[3]);走()});
+  加(全區,'大','大','放大看',function(){放大(!滿)});
+  /* 手機：碰一下照片才出現按鈕，三秒沒動就收起來 */
+  var 收;b.addEventListener('pointerdown',function(e){if(e.pointerType=='mouse')return;setTimeout(function(){b.classList.add('on')},0);clearTimeout(收);收=setTimeout(function(){b.classList.remove('on')},3000)});
+  if(!轉)換圖(鈕.轉,'播','自動轉');
+  function 放大(o){滿=o;if(o)Y=scrollY;if(b.showPopover){if(o){b.setAttribute('popover','manual');b.showPopover()}else{b.hidePopover();b.removeAttribute('popover')}}b.classList.toggle('full',o);d.documentElement.style.overflow=o?'hidden':'';if(!o)scrollTo({top:Y,behavior:'instant'});換圖(鈕.大,o?'關':'大',o?'關閉':'放大看');畫();時=0;走()}
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){看得到=e[e.length-1].isIntersecting;if(看得到){if(圖){時=0;走()}else 讀()}else 收()},{rootMargin:'300px'}).observe(b);else{看得到=1;讀()}
+  addEventListener('resize',畫);
+  c.addEventListener('pointerdown',function(e){停轉();for(var i=0;i<3;i++)要[i]=現[i];指[e.pointerId]=[e.clientX,e.clientY];距=0;c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',function(e){var o=指[e.pointerId];if(!o)return;指[e.pointerId]=[e.clientX,e.clientY];var K=Object.keys(指);
+    if(K.length>1){var A=指[K[0]],B=指[K[1]],r=Math.hypot(A[0]-B[0],A[1]-B[1]);if(距)要[2]*=距/r;距=r}
+    else{var q=現[2]/c.clientWidth*(要[3]?1.8:1);要[0]-=(e.clientX-o[0])*q;if(!要[3]&&(滿||e.pointerType=='mouse'))要[1]+=(e.clientY-o[1])*q}走()});
+  ['pointerup','pointercancel'].forEach(function(n){c.addEventListener(n,function(e){delete 指[e.pointerId];距=0})});
+  c.addEventListener('keydown',function(e){var k={ArrowLeft:[0,-度],ArrowRight:[0,度],ArrowUp:[1,度*.6],ArrowDown:[1,-度*.6],'+':[2,-12],'=':[2,-12],'-':[2,12]}[e.key];if(k){e.preventDefault();推(k[0],k[1])}});
+  c.addEventListener('wheel',function(e){if(滿){e.preventDefault();推(2,e.deltaY*.05)}},{passive:false});
+  d.addEventListener('keydown',function(e){if(e.key=='Escape'&&滿)放大(false)});
+})})();
+/* ========== 360 照片結束 ========== */
+})();
+//]]></script>
