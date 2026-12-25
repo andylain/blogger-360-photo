@@ -44,8 +44,8 @@ function 開機(){G=d.createElement('canvas');g=G.getContext('webgl');if(!g)retu
 var 圖示={左:'M15 5l-7 7 7 7',右:'M9 5l7 7-7 7',上:'M5 15l7-7 7 7',下:'M5 9l7 7 7-7',遠:'M5 12h14',近:'M5 12h14M12 5v14',停:'M9 6v12M15 6v12',播:'M8 5l11 7-11 7z',球:'M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM6.6 14.6C3.6 16.700 2 18.500 2.500 19.300c.9 1.400 6-.7 11.300-4.300S22.400 6.300 21.500 4.700c-.5-.8-2.600-.3-5.500 1',回:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v3M12 18v3M3 12h3M18 12h3',大:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',關:'M6 6l12 12M18 6L6 18'};
 $$('.al-360',P).forEach(function(b){
   var m=$('img',b);if(!m)return;if(!g&&!開機()){b.className+=' flat';return}
-  var S=設定360,v=(b.getAttribute('data-v')||'').split(',').map(parseFloat),起=[v[0]||0,isNaN(v[1])?S.一開始高低:v[1],S.一開始視野];
-  var 現=起.concat(0),要=起.concat(0),記,圖=0,看得到=0,跑=0,時=0,滿=0,Y=0,指={},距=0,轉=S.自動轉速&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var S=設定360,v=(b.getAttribute('data-v')||'').split(',').map(parseFloat),起=[v[0]||0,isNaN(v[1])?S.一開始高低:v[1],S.一開始視野];  /* 說明文字第三個數字寫 1＝一打開就是小行星 */
+  var 星=v[2]===1?1:0,始=星?[起[0],-90,起[2],1]:起.concat(0),現=始.slice(),要=始.slice(),記=起.concat(0),圖=0,看得到=0,跑=0,時=0,滿=0,Y=0,指={},距=0,轉=S.自動轉速&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
   var c=d.createElement('canvas'),x=c.getContext('2d');c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label',m.alt.replace(/^360[-\d.,\s]*/,'')+'（360 度照片，可用方向鍵轉動）');b.appendChild(c);
   var h=d.createElement('span');h.className='hint';h.textContent='360° 拖曳看看四周';b.appendChild(h);
   function 盒(n){var e=d.createElement('div');e.className=n;b.appendChild(e);return e}
@@ -71,7 +71,7 @@ $$('.al-360',P).forEach(function(b){
   /* 右下角圓盤：上下左右，正中間回到一開始；下面是縮放拉桿 */
   加(盤,'上','上','往上看',function(){推(1,度*.6)},1);
   加(盤,'左','左','往左看',function(){推(0,-度)},1);
-  加(盤,'回','回','回到一開始',function(){停轉();鈕.球.setAttribute('aria-pressed',false);起.forEach(function(n,i){要[i]=n});要[3]=0;現[0]=((現[0]-起[0]+180)%360+360)%360-180+起[0];走()});
+  加(盤,'回','回','回到一開始',function(){停轉();鈕.球.setAttribute('aria-pressed',!!星);始.forEach(function(n,i){要[i]=n});現[0]=((現[0]-起[0]+180)%360+360)%360-180+起[0];走()});
   加(盤,'右','右','往右看',function(){推(0,度)},1);
   加(盤,'下','下','往下看',function(){推(1,-度*.6)},1);
   加(桿,'遠','遠','拉遠',function(){推(2,12)},1);
@@ -80,6 +80,7 @@ $$('.al-360',P).forEach(function(b){
   /* 左下角播放、小行星；右上角全螢幕 */
   加(播區,'轉','停','停止轉動',function(){轉=!轉;h.hidden=true;換圖(鈕.轉,轉?'停':'播',轉?'停止轉動':'自動轉');時=0;走()});
   加(播區,'球','球','變成小行星',function(){h.hidden=true;if(要[3]){要[3]=0;要[1]=記[1];要[2]=記[2]}else{記=要.slice();要[3]=1;要[1]=-90;要[2]=S.一開始視野}鈕.球.setAttribute('aria-pressed',!!要[3]);走()});
+  if(星)鈕.球.setAttribute('aria-pressed',true);
   加(全區,'大','大','放大看',function(){放大(!滿)});
   /* 手機：碰一下照片才出現按鈕，三秒沒動就收起來 */
   var 收;b.addEventListener('pointerdown',function(e){if(e.pointerType=='mouse')return;setTimeout(function(){b.classList.add('on')},0);clearTimeout(收);收=setTimeout(function(){b.classList.remove('on')},3000)});

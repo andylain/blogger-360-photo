@@ -11,6 +11,7 @@ Turn equirectangular 360° photos in Blogger posts into interactive viewers. One
 
 - 拖曳轉動，一打開會慢慢自動轉
 - 圓盤（上下左右、回到一開始）、放大縮小拉桿、小行星、全螢幕
+- 可以指定一打開看哪裡，或是一打開就是小行星
 - 滑鼠移到照片上才出現按鈕，手機碰一下出現
 - 手機左右滑是轉照片，上下滑照樣捲頁面
 - 滑到附近才載入，一篇可以放很多張
@@ -35,6 +36,8 @@ Turn equirectangular 360° photos in Blogger posts into interactive viewers. One
 想指定一開始看哪裡：`360 左右角度,上下角度`，例如 `360 180,-8`。
 左右 0 是照片正中間，180 是照片最左邊和最右邊接起來的地方；上下負的往下看。
 
+想一打開就是小行星，後面再加一個 `1`：`360 180,-8,1`。
+
 編輯畫面看到的還是攤平的照片，到預覽或文章頁才會轉。
 
 ## 設定
@@ -55,6 +58,7 @@ Turn equirectangular 360° photos in Blogger posts into interactive viewers. One
 2. Paste all of [`blogger-360-photo.html`](blogger-360-photo.html) right before `</body>` and save.
 3. Insert an equirectangular (2:1) photo in a post, open its settings, and set the **alt text** to `360`.
    Use `360 yaw,pitch` (for example `360 180,-8`) to choose the starting direction.
+   Add a third number `1` (for example `360 180,-8,1`) to start in little-planet view.
 
 The script looks for images inside `.post-body`. If your theme uses another class, change it in the script. Settings are in the `設定360` object: auto-rotate speed, starting pitch, starting field of view, degrees per click, and image width.
 
