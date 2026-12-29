@@ -6,6 +6,8 @@
 
 Turn equirectangular 360° photos into interactive viewers on Blogger, WordPress or any web page. One snippet, no library, no third-party hosting. See [English](#english) below.
 
+![介面說明：每個按鈕的用途](images/controls-zh.jpg)
+
 - 工具介紹：[安迪連工作室](https://me.andylain.com/sites/web-360-photo-viewer/)
 - 實際看看：[Insta360 X5 開箱](https://blog.andylain.com/2026/03/insta360-x5-unboxing.html)
 - 完整教學：[安迪連碎碎念](https://blog.andylain.com/2026/12/blogger-360-photo-viewer.html)
@@ -74,11 +76,24 @@ Turn equirectangular 360° photos into interactive viewers on Blogger, WordPress
 
 ## English
 
+![Controls: about, full screen, play / pause, little planet, look around, zoom](images/controls-en.jpg)
+
+- Drag to look around; the photo rotates slowly on its own until you touch it
+- Direction pad with a reset button, zoom slider, little-planet view, full screen
+- Controls stay out of the way until you hover or tap
+- On phones, swipe sideways to turn the photo and up or down to scroll the page
+- Photos load only when they are about to appear, so one post can hold many
+- Plain JavaScript and WebGL, no dependencies
+
+### Blogger
+
 1. In Blogger, go to **Theme**, back up your theme first, then choose **Edit HTML**.
 2. Paste all of [`blogger-360-photo.html`](blogger-360-photo.html) right before `</body>` and save.
 3. Insert an equirectangular (2:1) photo in a post, open its settings, and set the **alt text** to `360`.
    Use `360 yaw,pitch` (for example `360 180,-8`) to choose the starting direction.
    Add a third number `1` (for example `360 180,-8,1`) to start in little-planet view.
+
+### WordPress and other sites
 
 **WordPress:** add a Custom HTML block at the end of the post and paste the whole snippet.
 **Any web page:** paste it right before `</body>`.
